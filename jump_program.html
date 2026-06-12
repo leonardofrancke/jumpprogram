@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Jump Program</title>
+<style>
+:root {
+  --bg: #0d0f12;
+  --surface: #161920;
+  --surface2: #1e222b;
+  --border: rgba(255,255,255,0.07);
+  --accent: #3b82f6;
+  --accent-dim: rgba(59,130,246,0.12);
+  --accent-border: rgba(59,130,246,0.3);
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,0.12);
+  --green: #22c55e;
+  --green-dim: rgba(34,197,94,0.12);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245,158,11,0.1);
+  --ankle: #f97316;
+  --ankle-dim: rgba(249,115,22,0.1);
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overscroll-behavior: none;
+}
+
+/* ── Top nav ── */
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+}
+.topnav-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+}
+.app-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.3px;
+  flex-shrink: 0;
+}
+.app-title span { color: var(--accent); }
+
+.day-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  justify-content: flex-end;
+}
+.day-tabs::-webkit-scrollbar { display: none; }
+.dtab {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  color: var(--text3);
+  background: transparent;
+  white-space: nowrap;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.dtab.active {
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.dtab:hover:not(.active) { color: var(--text2); }
+
+/* ── Content ── */
+.content {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 16px 80px;
+}
+
+.day-section { display: none; }
+.day-section.active { display: block; }
+
+.day-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.6;
+  border-left: 3px solid var(--accent);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ankle);
+  margin: 24px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--ankle-dim);
+}
+
+/* ── Exercise card ── */
+.ex-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.ex-card:hover { border-color: rgba(255,255,255,0.12); }
+
+.ex-top {
+  padding: 14px 16px 12px;
+}
+.ex-row1 {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.ex-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+.ex-sets {
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--accent-dim);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ex-info-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text3);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.ex-info-btn:hover { color: var(--text2); border-color: rgba(255,255,255,0.15); }
+.ex-info-btn svg { flex-shrink: 0; }
+
+.rest-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--surface2);
+  border-top: 1px solid var(--border);
+  gap: 10px;
+}
+.rest-label {
+  font-size: 12px;
+  color: var(--text3);
+  font-weight: 500;
+}
+.timer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.timer-display {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  min-width: 42px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+}
+.rest-btn {
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  min-width: 96px;
+  text-align: center;
+}
+.rest-btn:active { transform: scale(0.97); }
+.rest-btn.running { background: var(--red); }
+.rest-btn.done { background: var(--green); }
+
+/* ── Rest day ── */
+.rest-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+.rest-card strong { color: var(--text); }
+.game-warning {
+  background: var(--amber-dim);
+  border: 1px solid rgba(245,158,11,0.25);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: #fcd34d;
+  line-height: 1.6;
+}
+
+/* ── Modal ── */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 200;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+.overlay.open { display: flex; }
+
+@media (min-width: 600px) {
+  .overlay { align-items: center; padding: 20px; }
+  .modal { border-radius: var(--radius) !important; max-height: 85vh; }
+}
+
+.modal {
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  padding: 20px 20px 40px;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  border: 1px solid var(--border);
+  border-bottom: none;
+  animation: slideup 0.22s ease;
+}
+@media (min-width: 600px) {
+  .modal { border: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+}
+
+@keyframes slideup {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-drag {
+  width: 36px;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+@media (min-width: 600px) { .modal-drag { display: none; } }
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 28px;
+  height: 28px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text3);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.modal-close:hover { color: var(--text); }
+
+.modal-name {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 4px;
+  padding-right: 32px;
+  line-height: 1.3;
+}
+.modal-sets {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 18px;
+}
+.modal-block { margin-bottom: 18px; }
+.modal-block-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  margin-bottom: 7px;
+}
+.modal-desc {
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+.cue {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+.cue:last-child { border-bottom: none; }
+.cue-arrow {
+  color: var(--accent);
+  font-weight: 700;
+  flex-shrink: 0;
+  font-size: 12px;
+  margin-top: 1px;
+}
+.video-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  margin-top: 4px;
+  transition: opacity 0.15s;
+}
+.video-btn:hover { opacity: 0.9; }
+.video-btn svg { flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <div class="topnav-inner">
+    <div class="app-title">🏀 Jump<span>Program</span></div>
+    <div class="day-tabs">
+      <button class="dtab active" onclick="showDay(0)">Day 1</button>
+      <button class="dtab" onclick="showDay(1)">Day 2</button>
+      <button class="dtab" onclick="showDay(2)">Day 3</button>
+      <button class="dtab" onclick="showDay(3)">Rest</button>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- DAY 1 -->
+  <div class="day-section active" id="day0">
+    <div class="day-banner">Do depth drops first while fully fresh — every other exercise follows in order. Take all rest periods seriously. This is power training, not conditioning.</div>
+    <div id="cards-day0"></div>
+    <div class="section-label">Ankle health — every Day 1</div>
+    <div id="ankle-day0"></div>
+  </div>
+
+  <!-- DAY 2 -->
+  <div class="day-section" id="day1">
+    <div class="day-banner">This day lets your legs recover while you build the upper body strength that powers your arm swing. Don't grind to failure — stop 1–2 reps before you'd miss.</div>
+    <div id="cards-day1"></div>
+    <div class="section-label">Ankle health — every Day 2</div>
+    <div id="ankle-day1"></div>
+  </div>
+
+  <!-- DAY 3 -->
+  <div class="day-section" id="day2">
+    <div class="day-banner">Every rep today is max effort. If you're not actually trying to jump as high or as far as possible, you're wasting the set. Full rest between sets — quality over quantity.</div>
+    <div id="cards-day2"></div>
+    <div class="section-label">Ankle health — every Day 3</div>
+    <div id="ankle-day2"></div>
+  </div>
+
+  <!-- REST -->
+  <div class="day-section" id="day3">
+    <div class="game-warning">⚠️ <strong>Game day rule:</strong> Any game day = Day 4. Never lift heavy before a game. If you have a game tomorrow, skip the lift entirely or do 10 min of light band activation only.</div>
+    <div class="rest-card"><strong>What to do today</strong><br><br>This is when your nervous system actually adapts. Skipping rest is one of the most common ways athletes plateau for months without getting anywhere.<br><br><strong>Good options:</strong> walk, shoot around, foam roll, couch stretch your hip flexors, or just rest. No lifting, no hard plyos.</div>
+    <div class="rest-card" style="margin-top:10px;"><strong>Ankle mobility (5 min, every rest day)</strong><br><br>Ankle circles (10 each direction per foot), calf stretch against a wall (30 sec each side), single-leg balance eyes closed (30 sec each). Low effort, huge payoff over time for preventing rolls.</div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeOverlay(event)">
+  <div class="modal" id="modal">
+    <div class="modal-drag"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-name" id="mName"></div>
+    <div class="modal-sets" id="mSets"></div>
+    <div class="modal-block">
+      <div class="modal-block-label">What it does</div>
+      <div class="modal-desc" id="mDesc"></div>
+    </div>
+    <div class="modal-block">
+      <div class="modal-block-label">Key cues</div>
+      <div id="mCues"></div>
+    </div>
+    <a class="video-btn" id="mVideo" target="_blank" rel="noopener">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+      Watch form video on YouTube
+    </a>
+  </div>
+</div>
+
+<script>
+var exData = {
+  day0: [
+    { name:"Depth Drop → Max Jump", sets:"4 × 3 reps", rest:180,
+      desc:"Step off a box (12–18 inches), land with both feet, and immediately explode straight up as high as possible. Do this first while completely fresh — it trains your nervous system to absorb and redirect force instantly, which is the core skill for jumping higher.",
+      cues:["Step off — don't jump off the box","Land and redirect upward instantly with zero pause","Swing your arms hard upward on takeoff","Full rest between every set — this is quality, not conditioning"],
+      video:"https://www.youtube.com/results?search_query=depth+drop+vertical+jump+tutorial" },
+    { name:"Barbell Romanian Deadlift (RDL)", sets:"4 × 5 reps", rest:150,
+      desc:"Hip hinge that loads your hamstrings and glutes under stretch. This is the best posterior chain builder for jump carryover in your equipment setup. Start lighter than you think and nail the form before adding weight.",
+      cues:["Push your hips BACK — this is not a squat","Bar drags close to your legs the whole movement","Feel a deep stretch in your hamstrings at the bottom","Drive hips forward to stand — squeeze glutes hard at the top"],
+      video:"https://www.youtube.com/results?search_query=romanian+deadlift+proper+form+tutorial" },
+    { name:"Bulgarian Split Squat", sets:"3 × 6 each leg", rest:120,
+      desc:"Rear foot on bench, front foot forward. Since you jump both ways, single-leg strength is critical. This exercise directly fixes imbalances between legs that silently limit your jump height.",
+      cues:["Rear foot rests on the bench — laces down","Front knee tracks over your toes — don't let it cave in","3 seconds on the way down, explode up","Drive up through your front heel, not your toes"],
+      video:"https://www.youtube.com/results?search_query=bulgarian+split+squat+tutorial+form" },
+    { name:"Barbell Hip Thrust", sets:"3 × 8 reps", rest:90,
+      desc:"Upper back on bench, barbell across hips with a pad. Glutes are your number one jumping muscle and most lifters massively underload them. This exercise fixes that directly.",
+      cues:["Drive through your heels — not your toes","Squeeze your glutes as hard as possible at the top","Full hip extension — don't cut the range short","Tuck your chin so your lower back doesn't hyperextend"],
+      video:"https://www.youtube.com/results?search_query=barbell+hip+thrust+tutorial+form" },
+    { name:"Single-Leg Calf Raise", sets:"3 × 12 each leg", rest:60,
+      desc:"Hold a dumbbell in one hand, stand on a step or plate edge for full range of motion. Ankle stiffness directly improves how much force transfers into the ground on takeoff — this is a small exercise with real payoff.",
+      cues:["Lower your heel ALL the way down and pause","2 seconds up, 2 seconds down — no bouncing","Don't cheat by bending your knee","Add weight when 12 reps starts feeling easy"],
+      video:"https://www.youtube.com/results?search_query=single+leg+calf+raise+dumbbell+tutorial" }
+  ],
+  ankle0: [
+    { name:"Banded Ankle Eversion + Inversion", sets:"3 × 15 each direction", rest:45,
+      desc:"Loop a band around your foot and anchor it low to something. Point your foot outward against the band (eversion) for 15 reps, then inward (inversion) for 15 reps. This directly strengthens the muscles that prevent ankle rolls.",
+      cues:["Sit in a chair — keep your knee completely still","Move only at the ankle — isolate the joint","Slow and controlled — feel the resistance throughout","Do both directions before switching to the other foot"],
+      video:"https://www.youtube.com/results?search_query=banded+ankle+eversion+inversion+exercise+tutorial" }
+  ],
+  day1: [
+    { name:"Band-Assisted Pull-Up", sets:"4 × 5–6 reps", rest:120,
+      desc:"Loop a resistance band over the bar and kneel or stand in it to reduce your bodyweight. Arm swing contributes 10–15% to your jump. Every few weeks switch to a lighter band — this is how you eventually get to unassisted reps.",
+      cues:["Start from a dead hang — full arm extension","Pull your elbows DOWN toward your hips, not your chin up","Aim to get your chest toward the bar","Control the descent — don't just drop"],
+      video:"https://www.youtube.com/results?search_query=band+assisted+pull+up+tutorial+form" },
+    { name:"Barbell Bench Press", sets:"4 × 6–8 reps", rest:120,
+      desc:"Standard bench press for upper body balance. This day lets your legs recover — don't grind to failure. Stop 1–2 reps before you'd fail.",
+      cues:["Retract your shoulder blades before unracking","Bar touches lower chest — not your neck","Drive your feet into the floor for stability","Full lockout at the top of each rep"],
+      video:"https://www.youtube.com/results?search_query=bench+press+proper+form+tutorial" },
+    { name:"Heavy Kettlebell Swing", sets:"4 × 8 reps", rest:90,
+      desc:"Explosive hip hinge — the closest gym movement to a jump. Hip extension from a loaded position, with max snap at the top. Use a heavy bell and focus on the hip drive, not your arms.",
+      cues:["Hinge at the hips — this is not a squat","Snap your hips forward aggressively at the top","Arms are just ropes — power comes entirely from your hips","Squeeze glutes hard at the top of every rep"],
+      video:"https://www.youtube.com/results?search_query=kettlebell+swing+proper+form+tutorial" },
+    { name:"Hanging Leg Raise", sets:"3 × 10 reps", rest:60,
+      desc:"Hang from the pull-up bar and raise your legs to 90 degrees or higher. Builds core that resists extension under load — the type that actually transfers power during a jump, not crunches.",
+      cues:["Don't swing — control the movement completely","Slow on the way down — don't drop","Bend your knees if straight legs are too hard","Keep your abs squeezed the entire time"],
+      video:"https://www.youtube.com/results?search_query=hanging+leg+raise+tutorial+form" },
+    { name:"Dumbbell Row", sets:"3 × 10 each arm", rest:60,
+      desc:"One hand and knee on bench, row the dumbbell to your hip. Keeps your upper back balanced against all the bench pressing.",
+      cues:["Back flat and parallel to the floor","Pull to your hip — not your shoulder","Don't rotate your torso to get the weight up","Full stretch at the bottom of each rep"],
+      video:"https://www.youtube.com/results?search_query=dumbbell+row+proper+form+tutorial" }
+  ],
+  ankle1: [
+    { name:"Single-Leg Balance Progressions", sets:"3 × 30 sec each leg", rest:30,
+      desc:"Stand on one leg and progress through stages: eyes open → eyes closed → eyes closed with slight knee bend. This trains proprioception — your ankle's internal balance awareness — which is what actually prevents rolls.",
+      cues:["Soft bend in the standing knee — never locked straight","Eyes closed makes it significantly harder — that's the point","Try to minimize wobble by feeling through the ground","Only advance to the next stage when the current one feels stable"],
+      video:"https://www.youtube.com/results?search_query=single+leg+balance+proprioception+ankle+stability" }
+  ],
+  day2: [
+    { name:"Box Jump — Max Height", sets:"5 × 3 reps", rest:180,
+      desc:"Use the tallest box you can land on cleanly. Every rep is maximum effort — if you're not actually trying to jump as high as possible, you're wasting the set. Step down after every rep, never jump down.",
+      cues:["Load by swinging arms back and hinging into your hips","Explode and swing arms UP aggressively on takeoff","Land softly with both feet at the same time","STEP down after — never jump down — to protect your joints"],
+      video:"https://www.youtube.com/results?search_query=box+jump+technique+tutorial+vertical" },
+    { name:"Heavy Kettlebell Swing", sets:"4 × 5 reps", rest:150,
+      desc:"Same movement as Day 2 but heavier — this is your primary power builder today. Max explosive hip extension from a loaded hip hinge.",
+      cues:["Go heavier than Day 2 if possible","Max hip snap on every single rep","Hinge — don't squat","Squeeze glutes hard at the top"],
+      video:"https://www.youtube.com/results?search_query=kettlebell+swing+proper+form+tutorial" },
+    { name:"Jump Squat (Light Barbell)", sets:"4 × 5 reps", rest:150,
+      desc:"30–40% of your squat max on the bar. You are training speed, not strength — light is intentional and correct. Jump as high as you physically can on every rep. Land soft, fully reset, then go again.",
+      cues:["Bar stays controlled on your back throughout","Maximum intent every single rep — no half-reps","Land with a soft bent knee to absorb impact","Full reset between reps — do not bounce into the next one"],
+      video:"https://www.youtube.com/results?search_query=barbell+jump+squat+tutorial+speed" },
+    { name:"Broad Jump", sets:"4 × 3 reps", rest:120,
+      desc:"From standing, jump as far forward as possible and stick the landing for 2 seconds. Builds the same hip extension pattern as a running one-leg takeoff. Max effort on every rep.",
+      cues:["Load your hips back before exploding forward","Swing arms back then aggressively forward and up","Drive your hips forward and up on takeoff","Stick the landing — hold 2 seconds, no extra steps"],
+      video:"https://www.youtube.com/results?search_query=broad+jump+standing+long+jump+tutorial" },
+    { name:"Ankle Hops", sets:"3 × 20 reps", rest:60,
+      desc:"Minimal knee bend — bounce off the floor using only your ankles and calves as fast as possible. Builds the reactive ankle stiffness that makes your takeoff feel springy instead of sluggish.",
+      cues:["Knees almost completely straight — ankles only","Get off the ground as fast as humanly possible","Stay on the balls of your feet","Should feel like bouncing on a trampoline — fast and light"],
+      video:"https://www.youtube.com/results?search_query=ankle+hops+reactive+plyometrics" }
+  ],
+  ankle2: [
+    { name:"Banded Ankle Alphabet", sets:"2 × full alphabet each foot", rest:30,
+      desc:"Loop a band around your foot and hold the other end. Slowly trace each letter of the alphabet with your toes while resisting the band. Builds full ankle stability in all planes of motion.",
+      cues:["Move slowly — feel resistance in every direction","Keep your knee still — only the ankle moves","Full range in every direction for each letter","The resistance builds the stabilizers that prevent rolls"],
+      video:"https://www.youtube.com/results?search_query=ankle+alphabet+exercise+resistance+band" }
+  ]
+};
+
+var timers = {};
+var exMap = {};
+
+function buildCards(list, containerId) {
+  var el = document.getElementById(containerId);
+  if (!el || !list) return;
+  var html = '';
+  list.forEach(function(ex, i) {
+    var uid = containerId + '_' + i;
+    exMap[uid] = ex;
+    html += '<div class="ex-card">'
+      + '<div class="ex-top">'
+      + '<div class="ex-row1">'
+      + '<div class="ex-name">' + ex.name + '</div>'
+      + '<div class="ex-sets">' + ex.sets + '</div>'
+      + '</div>'
+      + '<button class="ex-info-btn" onclick="openModal(\'' + uid + '\')">'
+      + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+      + 'Form &amp; video</button>'
+      + '</div>'
+      + '<div class="rest-bar">'
+      + '<div class="rest-label">Rest after: ' + fmt(ex.rest) + '</div>'
+      + '<div class="timer-row">'
+      + '<div class="timer-display" id="disp_' + uid + '">' + fmt(ex.rest) + '</div>'
+      + '<button class="rest-btn" id="btn_' + uid + '" onclick="toggleTimer(\'' + uid + '\',' + ex.rest + ')">Start rest</button>'
+      + '</div>'
+      + '</div>'
+      + '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function init() {
+  var keys = ['day0','ankle0','day1','ankle1','day2','ankle2'];
+  var containers = ['cards-day0','ankle-day0','cards-day1','ankle-day1','cards-day2','ankle-day2'];
+  keys.forEach(function(k,i){ buildCards(exData[k], containers[i]); });
+}
+
+function showDay(idx) {
+  document.querySelectorAll('.day-section').forEach(function(s,i){ s.classList.toggle('active', i===idx); });
+  document.querySelectorAll('.dtab').forEach(function(t,i){ t.classList.toggle('active', i===idx); });
+  window.scrollTo(0,0);
+}
+
+function openModal(uid) {
+  var ex = exMap[uid];
+  if (!ex) return;
+  document.getElementById('mName').textContent = ex.name;
+  document.getElementById('mSets').textContent = ex.sets;
+  document.getElementById('mDesc').textContent = ex.desc;
+  document.getElementById('mCues').innerHTML = ex.cues.map(function(c){
+    return '<div class="cue"><span class="cue-arrow">→</span><span>' + c + '</span></div>';
+  }).join('');
+  document.getElementById('mVideo').href = ex.video;
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeOverlay(e) {
+  if (e.target.id === 'overlay') closeModal();
+}
+
+function toggleTimer(uid, total) {
+  var btn = document.getElementById('btn_' + uid);
+  var disp = document.getElementById('disp_' + uid);
+  if (timers[uid]) {
+    clearInterval(timers[uid]);
+    delete timers[uid];
+    btn.textContent = 'Start rest';
+    btn.className = 'rest-btn';
+    disp.textContent = fmt(total);
+    return;
+  }
+  var rem = total;
+  btn.textContent = 'Cancel';
+  btn.className = 'rest-btn running';
+  timers[uid] = setInterval(function(){
+    rem--;
+    disp.textContent = fmt(rem);
+    if (rem <= 0) {
+      clearInterval(timers[uid]);
+      delete timers[uid];
+      btn.textContent = 'Done ✓';
+      btn.className = 'rest-btn done';
+      disp.textContent = '0:00';
+      beep();
+    }
+  }, 1000);
+}
+
+function fmt(s) {
+  return Math.floor(s/60) + ':' + (s%60 < 10 ? '0' : '') + (s%60);
+}
+
+function beep() {
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1100].forEach(function(freq, i) {
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.connect(g); g.connect(ctx.destination);
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.25, ctx.currentTime + i*0.18);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*0.18 + 0.35);
+      osc.start(ctx.currentTime + i*0.18);
+      osc.stop(ctx.currentTime + i*0.18 + 0.35);
+    });
+  } catch(e){}
+}
+
+init();
+</script>
+</body>
+</html>
